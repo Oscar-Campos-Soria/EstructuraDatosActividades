@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Tarea2_3_LaberintoBacktracking</RootNamespace>
+    <AssemblyName>Tarea2_3_LaberintoBacktracking</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!-- Mediciones deterministas: el JIT compila cada método UNA sola vez con
+         optimización completa (sin Tier-0 / OSR / re-JIT a mitad de la medición). -->
+    <TieredCompilation>false</TieredCompilation>
+    <TieredPGO>false</TieredPGO>
+
+    <!-- Necesario para la sonda de dirección de pila (&local) que mide el
+         tamaño real de cada marco del Call Stack. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+  </ItemGroup>
+
+</Project>

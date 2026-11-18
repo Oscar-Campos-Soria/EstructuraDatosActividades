@@ -1,0 +1,8 @@
+bin/
+obj/
+*.o
+*.out
+*.exe
+programa_memoria
+.vscode/
+.vs/
