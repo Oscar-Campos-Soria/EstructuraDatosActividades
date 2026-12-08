@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Tarea3_3_CasoRealEstructurasLineales</RootNamespace>
+    <AssemblyName>Tarea3_3_CasoRealEstructurasLineales</AssemblyName>
+
+    <!-- Las estructuras se implementan desde cero: sin usings implícitos, ningún archivo
+         importa System.Collections.Generic (ni PriorityQueue, Stack o Queue) por accidente. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+
+</Project>
