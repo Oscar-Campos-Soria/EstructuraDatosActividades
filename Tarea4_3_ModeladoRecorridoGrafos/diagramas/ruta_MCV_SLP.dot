@@ -1,0 +1,31 @@
+graph Red {
+  graph [label="Ruta óptima Monclova → San Luis Potosí: 640 km", labelloc=t, fontsize=20, fontname="DejaVu Sans Bold", bgcolor=white, pad=0.3];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef5fc", color="#0b3d6e", penwidth=1.6, fontname="DejaVu Sans", fontsize=13, width=1.5, height=0.62, fixedsize=true];
+  edge  [color="#8a9bb0", penwidth=1.8, fontname="DejaVu Sans Bold", fontsize=12, fontcolor="#33475b"];
+  MCV [label="Monclova\n(MCV)", pos="4.4,10!", fillcolor="#c0392b", fontcolor=white, color="#7b241c"];
+  SAB [label="Sabinas\n(SAB)", pos="4.4,12!"];
+  PNG [label="Piedras Negras\n(PNG)", pos="6.3,13.4!"];
+  NLD [label="Nuevo Laredo\n(NLD)", pos="8.8,11.6!"];
+  MTY [label="Monterrey\n(MTY)", pos="8.2,8.7!"];
+  SAL [label="Saltillo\n(SAL)", pos="5.2,7.9!", fillcolor="#f5b7b1", color="#c0392b"];
+  TRC [label="Torreón\n(TRC)", pos="0.9,8.6!"];
+  ZAC [label="Zacatecas\n(ZAC)", pos="2,3.8!"];
+  SLP [label="San Luis Potosí\n(SLP)", pos="5.2,2.4!", fillcolor="#c0392b", fontcolor=white, color="#7b241c"];
+  MAT [label="Matehuala\n(MAT)", pos="7.4,5!", fillcolor="#f5b7b1", color="#c0392b"];
+  MCV -- SAB [label=" 115 ", style=dashed];
+  MCV -- MTY [label=" 195 ", style=dashed];
+  MCV -- SAL [label=" 190 ", color="#c0392b", penwidth=5, fontcolor="#c0392b"];
+  MCV -- TRC [label=" 340 ", style=dashed];
+  SAB -- PNG [label=" 130 ", style=dashed];
+  SAB -- NLD [label=" 225 ", style=dashed];
+  PNG -- NLD [label=" 205 ", style=dashed];
+  NLD -- MTY [label=" 225 ", style=dashed];
+  MTY -- SAL [label=" 85 ", style=dashed];
+  MTY -- MAT [label=" 330 ", style=dashed];
+  SAL -- TRC [label=" 275 ", style=dashed];
+  SAL -- MAT [label=" 260 ", color="#c0392b", penwidth=5, fontcolor="#c0392b"];
+  SAL -- ZAC [label=" 370 ", style=dashed];
+  TRC -- ZAC [label=" 390 ", style=dashed];
+  ZAC -- SLP [label=" 190 ", style=dashed];
+  SLP -- MAT [label=" 190 ", color="#c0392b", penwidth=5, fontcolor="#c0392b"];
+}

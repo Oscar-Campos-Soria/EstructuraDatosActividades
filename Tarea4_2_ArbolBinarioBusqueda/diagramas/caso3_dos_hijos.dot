@@ -1,0 +1,53 @@
+graph G {
+  graph [label="Caso 3 · Eliminar un nodo con DOS hijos: Eliminar(30)\nSucesor inorden = mín(subárbol derecho) = 35:\nse copia su dato y se elimina el 35 original (caso 1)", labelloc=t, fontsize=17, fontname="DejaVu Sans Bold", nodesep=0.25, ranksep=0.45, bgcolor=white];
+  node [shape=circle, style=filled, fillcolor="#eef5fc", color="#0b3d6e", penwidth=1.6, fontname="DejaVu Sans Bold", fontsize=14, width=0.55, fixedsize=true];
+  edge [color="#33475b", penwidth=1.6];
+  subgraph cluster_a {
+    label="ANTES"; fontsize=15; fontname="DejaVu Sans Bold"; color="#c9d6e3"; style="rounded"; margin=14;
+    a50 [label="50"];
+    a30 [label="30", fillcolor="#c0392b", fontcolor=white, color="#7b241c"];
+    a20 [label="20"];
+    a30 -- a20;
+    a40 [label="40", fillcolor="#f5cba7", color="#ca6f1e"];
+    a35 [label="35", fillcolor="#1f7a4d", fontcolor=white, color="#145a32"];
+    a40 -- a35;
+    a45 [label="45"];
+    a40 -- a45;
+    a30 -- a40;
+    a50 -- a30;
+    a70 [label="70"];
+    a60 [label="60"];
+    ax1 [label="", style=invis, width=0.2];
+    a60 -- ax1 [style=invis];
+    a65 [label="65"];
+    a60 -- a65;
+    a70 -- a60;
+    a80 [label="80"];
+    a70 -- a80;
+    a50 -- a70;
+  }
+  subgraph cluster_b {
+    label="DESPUÉS"; fontsize=15; fontname="DejaVu Sans Bold"; color="#c9d6e3"; style="rounded"; margin=14;
+    b50 [label="50"];
+    b35 [label="35", fillcolor="#1f7a4d", fontcolor=white, color="#145a32"];
+    b20 [label="20"];
+    b35 -- b20;
+    b40 [label="40", fillcolor="#f5cba7", color="#ca6f1e"];
+    bx1 [label="", style=invis, width=0.2];
+    b40 -- bx1 [style=invis];
+    b45 [label="45"];
+    b40 -- b45;
+    b35 -- b40;
+    b50 -- b35;
+    b70 [label="70"];
+    b60 [label="60"];
+    bx2 [label="", style=invis, width=0.2];
+    b60 -- bx2 [style=invis];
+    b65 [label="65"];
+    b60 -- b65;
+    b70 -- b60;
+    b80 [label="80"];
+    b70 -- b80;
+    b50 -- b70;
+  }
+}

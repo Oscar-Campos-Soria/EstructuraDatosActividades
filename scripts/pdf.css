@@ -1,0 +1,43 @@
+@page {
+  size: Letter;
+  margin: 2cm 1.8cm 2cm 1.8cm;
+  @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 8.5pt; color: #666; }
+}
+@page :first { @bottom-center { content: none; } }
+html { font-family: "DejaVu Sans", "Noto Sans", sans-serif; font-size: 10pt; line-height: 1.45; color: #1d1d1f; }
+h1 { font-size: 19pt; color: #0b3d6e; border-bottom: 2px solid #0b3d6e; padding-bottom: 4px; margin-top: 0; }
+h2 { font-size: 14pt; color: #0b3d6e; margin-top: 18px; border-bottom: 1px solid #c9d6e3; padding-bottom: 2px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #164f86; page-break-after: avoid; }
+p, li { text-align: justify; }
+a { color: #164f86; text-decoration: none; }
+code { font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: 8.6pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
+pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 4px; padding: 7px 9px; font-size: 7.1pt; line-height: 1.25; white-space: pre-wrap; page-break-inside: auto; }
+pre code { background: none; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0; font-size: 8.4pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #0b3d6e; color: #fff; padding: 4px 5px; text-align: left; }
+td { border: 1px solid #d0d7de; padding: 3px 5px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f8fa; }
+blockquote { border-left: 4px solid #4a90d9; background: #eef5fc; margin: 8px 0; padding: 6px 10px; color: #2b3a4a; }
+hr { border: none; border-top: 1px solid #c9d6e3; margin: 14px 0; }
+.portada { page-break-after: always; text-align: center; padding-top: 2.2cm; }
+.portada h1 { border: none; font-size: 22pt; margin: 0.6cm 0 0.2cm 0; }
+.portada .inst { font-size: 13pt; font-weight: bold; color: #0b3d6e; }
+.portada .sub { font-size: 12pt; color: #333; }
+.portada table { width: 75%; margin: 1.4cm auto 0 auto; font-size: 10.5pt; }
+.portada td { border: none; border-bottom: 1px solid #d0d7de; background: none !important; padding: 6px; text-align: left; }
+.portada td:first-child { font-weight: bold; width: 38%; color: #0b3d6e; }
+.salto { page-break-before: always; }
+.portada p { text-align: center; }
+/* ── Unidad 4: figuras vectoriales (SVG) y hojas doble carta para organizadores ── */
+img { max-width: 100%; }
+.figura { text-align: center; margin: 10px 0 4px 0; page-break-inside: avoid; }
+.figura img { width: auto !important; height: auto; max-width: 100%; max-height: 21.5cm; }
+.pie { font-size: 8.5pt; color: #555; text-align: center !important; margin-top: 2px; }
+@page hoja-h { size: 17in 11in; margin: 1.2cm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 8.5pt; color: #666; } }
+@page hoja-v { size: 11in 17in; margin: 1.2cm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 8.5pt; color: #666; } }
+.hoja-h { page: hoja-h; page-break-before: always; page-break-after: always; text-align: center; }
+.hoja-v { page: hoja-v; page-break-before: always; page-break-after: always; text-align: center; }
+.hoja-h img { width: auto !important; height: auto; max-width: 100%; max-height: 23.5cm; }
+.hoja-v img { width: auto !important; height: auto; max-width: 100%; max-height: 37.5cm; }
+.hoja-h p, .hoja-v p { text-align: center; }

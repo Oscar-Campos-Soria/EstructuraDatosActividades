@@ -1,0 +1,31 @@
+graph Red {
+  graph [label="Árbol de caminos mínimos desde Monclova", labelloc=t, fontsize=20, fontname="DejaVu Sans Bold", bgcolor=white, pad=0.3];
+  node  [shape=box, style="rounded,filled", fillcolor="#eef5fc", color="#0b3d6e", penwidth=1.6, fontname="DejaVu Sans", fontsize=13, width=1.5, height=0.62, fixedsize=true];
+  edge  [color="#8a9bb0", penwidth=1.8, fontname="DejaVu Sans Bold", fontsize=12, fontcolor="#33475b"];
+  MCV [label="Monclova\n(MCV)\nd = 0 km", pos="4.4,10!", fillcolor="#0b3d6e", fontcolor=white, height=0.85];
+  SAB [label="Sabinas\n(SAB)\nd = 115 km", pos="4.4,12!", height=0.85];
+  PNG [label="Piedras Negras\n(PNG)\nd = 245 km", pos="6.3,13.4!", height=0.85];
+  NLD [label="Nuevo Laredo\n(NLD)\nd = 340 km", pos="8.8,11.6!", height=0.85];
+  MTY [label="Monterrey\n(MTY)\nd = 195 km", pos="8.2,8.7!", height=0.85];
+  SAL [label="Saltillo\n(SAL)\nd = 190 km", pos="5.2,7.9!", height=0.85];
+  TRC [label="Torreón\n(TRC)\nd = 340 km", pos="0.9,8.6!", height=0.85];
+  ZAC [label="Zacatecas\n(ZAC)\nd = 560 km", pos="2,3.8!", height=0.85];
+  SLP [label="San Luis Potosí\n(SLP)\nd = 640 km", pos="5.2,2.4!", height=0.85];
+  MAT [label="Matehuala\n(MAT)\nd = 450 km", pos="7.4,5!", height=0.85];
+  MCV -- SAB [label=" 115 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  MCV -- MTY [label=" 195 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  MCV -- SAL [label=" 190 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  MCV -- TRC [label=" 340 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  SAB -- PNG [label=" 130 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  SAB -- NLD [label=" 225 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  PNG -- NLD [label=" 205 ", style=dashed];
+  NLD -- MTY [label=" 225 ", style=dashed];
+  MTY -- SAL [label=" 85 ", style=dashed];
+  MTY -- MAT [label=" 330 ", style=dashed];
+  SAL -- TRC [label=" 275 ", style=dashed];
+  SAL -- MAT [label=" 260 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  SAL -- ZAC [label=" 370 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+  TRC -- ZAC [label=" 390 ", style=dashed];
+  ZAC -- SLP [label=" 190 ", style=dashed];
+  SLP -- MAT [label=" 190 ", color="#1f7a4d", penwidth=4, fontcolor="#1f7a4d"];
+}

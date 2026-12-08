@@ -1,0 +1,29 @@
+graph G {
+  graph [label="ABB de ejemplo · inserción: 50 30 70 20 40 60 80 35 45 65", labelloc=t, fontsize=16, fontname="DejaVu Sans Bold", nodesep=0.3, ranksep=0.5];
+  node [shape=circle, style=filled, fillcolor="#eef5fc", color="#0b3d6e", penwidth=1.6, fontname="DejaVu Sans Bold", fontsize=14, width=0.55, fixedsize=true];
+  edge [color="#33475b", penwidth=1.6];
+  subgraph cluster_e {
+    label="Preorden: 50 30 20 40 35 45 70 60 65 80 · Inorden: 20 30 35 40 45 50 60 65 70 80 · Postorden: 20 35 45 40 30 65 60 80 70 50"; fontsize=15; fontname="DejaVu Sans Bold"; color="#c9d6e3"; style="rounded"; margin=14;
+    e50 [label="50", fillcolor="#0b3d6e", fontcolor=white];
+    e30 [label="30"];
+    e20 [label="20", fillcolor="#f5cba7", color="#ca6f1e"];
+    e30 -- e20;
+    e40 [label="40"];
+    e35 [label="35", fillcolor="#f5cba7", color="#ca6f1e"];
+    e40 -- e35;
+    e45 [label="45", fillcolor="#f5cba7", color="#ca6f1e"];
+    e40 -- e45;
+    e30 -- e40;
+    e50 -- e30;
+    e70 [label="70"];
+    e60 [label="60"];
+    ex1 [label="", style=invis, width=0.2];
+    e60 -- ex1 [style=invis];
+    e65 [label="65", fillcolor="#f5cba7", color="#ca6f1e"];
+    e60 -- e65;
+    e70 -- e60;
+    e80 [label="80", fillcolor="#f5cba7", color="#ca6f1e"];
+    e70 -- e80;
+    e50 -- e70;
+  }
+}

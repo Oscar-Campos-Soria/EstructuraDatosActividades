@@ -1,0 +1,32 @@
+digraph G {
+  graph [label=<<B>Organizador 1 (cont.) · Terminología técnica de árboles sobre un ejemplo</B>>, labelloc=t, fontsize=20, fontname="DejaVu Sans", rankdir=TB, bgcolor=white, nodesep=0.18, ranksep=0.45, pad=0.25, newrank=true, compound=true];
+  node [shape=plain, fontname="DejaVu Sans"];
+  edge [color="#5d6d7e", penwidth=1.4, fontname="DejaVu Sans", fontsize=10, fontcolor="#33475b", arrowsize=0.7];
+  node [shape=circle, style=filled, fontname="DejaVu Sans Bold", fontsize=15, width=0.6, fixedsize=true, color="#0b3d6e", penwidth=1.6];
+  edge [arrowhead=none, penwidth=1.8, color="#33475b"];
+  subgraph cluster_niveles { style=invis; node [shape=plaintext, style="", fontname="DejaVu Sans", fontsize=12, fontcolor="#5d6d7e", width=1.1]; n0 [label="Nivel 0"]; n1 [label="Nivel 1"]; n2 [label="Nivel 2"]; n3 [label="Nivel 3"]; n0 -> n1 -> n2 -> n3 [style=invis]; }
+  A [fillcolor="#0b3d6e", fontcolor=white, xlabel=<<FONT POINT-SIZE="10" COLOR="#0b3d6e">raíz</FONT>>];
+  B [fillcolor="#d6e6f5"];
+  C [fillcolor="#d6e6f5"];
+  D [fillcolor="#d6e6f5"];
+  E [fillcolor="#d6e6f5"];
+  F [fillcolor="#d5f0e0", color="#1f7a4d"];
+  G [fillcolor="#d5f0e0", color="#1f7a4d"];
+  H [fillcolor="#d5f0e0", color="#1f7a4d"];
+  K [fillcolor="#d5f0e0", color="#1f7a4d"];
+  subgraph cluster_sub { label=<<FONT COLOR="#b9770e"><B>Subárbol con raíz B</B></FONT>>; fontname="DejaVu Sans"; fontsize=11; style="dashed,rounded"; color="#b9770e"; penwidth=1.6; B; E; F; K; }
+  A -> B; A -> C; A -> D; B -> E; B -> F; C -> G; D -> H; E -> K;
+  {rank=same; n0; A;} {rank=same; n1; B; C; D;} {rank=same; n2; E; F; G; H;} {rank=same; n3; K;}
+  subgraph cluster_fe { label=<<B>Factor de equilibrio en un árbol binario (AVL)</B><BR/><FONT POINT-SIZE="10">FE(x) = altura(subárbol der.) − altura(subárbol izq.) · altura(vacío) = −1</FONT>>; fontname="DejaVu Sans"; fontsize=12; style="rounded"; color="#6c3483"; penwidth=1.4; margin=12;
+    p50 [label="50", fillcolor="#ebdef0", color="#6c3483", xlabel=<<FONT POINT-SIZE="11" COLOR="#6c3483"><B>FE=−1</B></FONT>>];
+    p30 [label="30", fillcolor="#ebdef0", color="#6c3483", xlabel=<<FONT POINT-SIZE="11" COLOR="#6c3483"><B>FE=−1</B></FONT>>];
+    p70 [label="70", fillcolor="#ebdef0", color="#6c3483", xlabel=<<FONT POINT-SIZE="11" COLOR="#6c3483"><B>FE=0</B></FONT>>];
+    p20 [label="20", fillcolor="#ebdef0", color="#6c3483", xlabel=<<FONT POINT-SIZE="11" COLOR="#6c3483"><B>FE=0</B></FONT>>];
+    px [style=invis, label=""];
+    p50 -> p30; p50 -> p70; p30 -> p20; p30 -> px [style=invis];
+  }
+  {rank=same; n1; p50;} {rank=same; n2; p30; p70;} {rank=same; n3; p20; px;}
+  glosario [shape=plain, style="", fixedsize=false, fontname="DejaVu Sans", fontsize=11, label=<<TABLE BORDER="1" COLOR="#0b3d6e" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#0b3d6e"><FONT COLOR="white"><B>Término</B></FONT></TD><TD BGCOLOR="#0b3d6e"><FONT COLOR="white"><B>Definición</B></FONT></TD><TD BGCOLOR="#0b3d6e"><FONT COLOR="white"><B>En el ejemplo</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Nodo raíz</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">Único nodo sin padre; origen de todo camino.</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">A</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><B>Padre / Hijo</B></TD><TD ALIGN="LEFT" BGCOLOR="white">x es padre de y si existe la arista x → y.</TD><TD ALIGN="LEFT" BGCOLOR="white"><FONT COLOR="#1f7a4d">B es padre de E y F</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Hermanos</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">Nodos con el mismo padre.</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">E y F; B, C y D</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><B>Hoja (nodo externo)</B></TD><TD ALIGN="LEFT" BGCOLOR="white">Nodo sin hijos (grado 0).</TD><TD ALIGN="LEFT" BGCOLOR="white"><FONT COLOR="#1f7a4d">F, G, H, K</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Nodo interno</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">Nodo con al menos un hijo.</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">A, B, C, D, E</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><B>Grado</B></TD><TD ALIGN="LEFT" BGCOLOR="white">Nº de hijos de un nodo; el grado del árbol es el máximo.</TD><TD ALIGN="LEFT" BGCOLOR="white"><FONT COLOR="#1f7a4d">grado(A) = 3 = grado del árbol</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Nivel</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">Nº de aristas desde la raíz (la raíz está en el nivel 0).</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">nivel(E) = 2</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><B>Profundidad</B></TD><TD ALIGN="LEFT" BGCOLOR="white">Longitud del camino raíz → nodo (= su nivel).</TD><TD ALIGN="LEFT" BGCOLOR="white"><FONT COLOR="#1f7a4d">profundidad(K) = 3</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Altura</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">Camino más largo del nodo a una hoja; altura del árbol = altura(raíz).</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">altura(B) = 2 · altura(árbol) = 3</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="white"><B>Subárbol</B></TD><TD ALIGN="LEFT" BGCOLOR="white">Un nodo junto con todos sus descendientes.</TD><TD ALIGN="LEFT" BGCOLOR="white"><FONT COLOR="#1f7a4d">{B, E, F, K}</FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><B>Factor de equilibrio</B></TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5">h(der) − h(izq); en un AVL debe ser −1, 0 o 1.</TD><TD ALIGN="LEFT" BGCOLOR="#d6e6f5"><FONT COLOR="#1f7a4d">FE(50) = 0 − 1 = −1 ⇒ balanceado</FONT></TD></TR></TABLE>>];
+  n3 -> glosario [style=invis, minlen=1];
+  K -> glosario [style=invis];
+}
