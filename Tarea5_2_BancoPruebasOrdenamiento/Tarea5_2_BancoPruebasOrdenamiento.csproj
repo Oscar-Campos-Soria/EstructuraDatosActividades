@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Tarea5_2_BancoPruebasOrdenamiento</RootNamespace>
+    <AssemblyName>Tarea5_2_BancoPruebasOrdenamiento</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!-- Mediciones estables: un único JIT totalmente optimizado (sin Tier-0 / OSR). -->
+    <TieredCompilation>false</TieredCompilation>
+    <TieredPGO>false</TieredPGO>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+  </ItemGroup>
+
+  <!-- El dashboard (HTML/CSS/JS) se incrusta en el ensamblado: el ejecutable es autocontenido. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Web/wwwroot/**" LogicalName="wwwroot/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

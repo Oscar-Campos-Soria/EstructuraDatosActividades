@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort Bench · Banco de pruebas de ordenamiento</title>
+<!-- Chart.js desde CDN; si no hay conexión se usa el renderizador SVG propio (más abajo). -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+<style>
+  :root {
+    --fondo: #0d1117; --panel: #161b22; --panel2: #1c2330; --borde: #2b3440; --texto: #e6edf3; --tenue: #8b98a5;
+    --acento: #4aa3ff; --verde: #3fb950; --rojo: #f85149; --naranja: #f0883e; --morado: #bc8cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 14px/1.45 "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--borde); background: linear-gradient(90deg, #0f1b2d, #0d1117); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .3px; }
+  header h1 span { color: var(--acento); }
+  header .sub { color: var(--tenue); font-size: 12.5px; }
+  header .entorno { margin-left: auto; color: var(--tenue); font-size: 12px; text-align: right; }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 18px; padding: 18px 24px; }
+  .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; }
+  .panel h2 { margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--tenue); }
+  aside .panel + .panel { margin-top: 14px; }
+  label.op { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  label.op:hover { background: var(--panel2); }
+  .chip { font-size: 10.5px; padding: 1px 7px; border-radius: 10px; margin-left: auto; }
+  .chip.int { background: #10314f; color: #8cc8ff; } .chip.ext { background: #3d2610; color: #ffb77a; }
+  button { width: 100%; border: 0; border-radius: 8px; padding: 10px; font-weight: 600; cursor: pointer; font-size: 14px; margin-top: 8px; }
+  .primario { background: var(--acento); color: #04121f; } .primario:disabled { opacity: .45; cursor: not-allowed; }
+  .secundario { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); }
+  .fila-botones { display: flex; gap: 8px; } .fila-botones button { flex: 1; }
+  .progreso { height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin-top: 10px; }
+  .progreso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento), var(--morado)); transition: width .3s; }
+  .estado { color: var(--tenue); font-size: 12px; margin-top: 6px; min-height: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi .v { font-size: 22px; font-weight: 700; } .kpi .t { color: var(--tenue); font-size: 12px; }
+  .graficas { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  select { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; padding: 5px 8px; }
+  .lienzo { position: relative; height: 340px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--tenue); font-weight: 600; padding: 7px 8px; border-bottom: 1px solid var(--borde); cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
+  td { padding: 6px 8px; border-bottom: 1px solid #1f2630; } td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: var(--panel2); }
+  .rapido { color: var(--verde); font-weight: 700; } .lento { color: var(--rojo); font-weight: 700; }
+  .tabla-scroll { max-height: 420px; overflow: auto; }
+  .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .ficha { background: var(--panel2); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
+  .ficha b { font-size: 14px; } .ficha .e { color: var(--tenue); font-size: 12px; margin: 2px 0 6px; }
+  .ficha .c { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; } .ficha .c span:nth-child(odd) { color: var(--tenue); }
+  .vacio { color: var(--tenue); text-align: center; padding: 40px; }
+  svg text { fill: var(--tenue); font-size: 11px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .graficas { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sort<span>Bench</span> · Banco de pruebas de ordenamiento</h1>
+    <div class="sub">Tarea 5.2 · Estructura de Datos · Unidad 5 — internos (RAM) y externos (archivos en disco)</div>
+  </div>
+  <div class="entorno" id="entorno">cargando entorno…</div>
+</header>
+
+<main>
+  <aside>
+    <div class="panel">
+      <h2>Tamaños N</h2>
+      <div id="tamanos"></div>
+    </div>
+    <div class="panel">
+      <h2>Condición inicial</h2>
+      <div id="condiciones"></div>
+    </div>
+    <div class="panel">
+      <h2>Algoritmos</h2>
+      <div id="algoritmos"></div>
+      <button class="primario" id="ejecutar">▶ Ejecutar banco</button>
+      <button class="secundario" id="cancelar">■ Cancelar</button>
+      <div class="progreso"><div id="barra"></div></div>
+      <div class="estado" id="estado">Listo.</div>
+    </div>
+    <div class="panel">
+      <h2>Exportar</h2>
+      <div class="fila-botones">
+        <button class="secundario" onclick="location.href='/api/resultados.csv'">⭳ CSV</button>
+        <button class="secundario" onclick="location.href='/api/resultados.json'">⭳ JSON</button>
+      </div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="kpis">
+      <div class="panel kpi"><div class="v" id="k-total">0</div><div class="t">ejecuciones</div></div>
+      <div class="panel kpi"><div class="v" id="k-ok">0</div><div class="t">salidas verificadas como ordenadas</div></div>
+      <div class="panel kpi"><div class="v rapido" id="k-rapido">—</div><div class="t" id="k-rapido-t">más rápido (N mayor, aleatorio)</div></div>
+      <div class="panel kpi"><div class="v lento" id="k-lento">—</div><div class="t" id="k-lento-t">más lento (N mayor, aleatorio)</div></div>
+    </div>
+
+    <div class="graficas">
+      <div class="panel">
+        <h2>Crecimiento con N</h2>
+        <div class="controles">
+          <select id="g1-metrica">
+            <option value="tiempoRelojMs">Tiempo de reloj (ms)</option>
+            <option value="tiempoCpuMs">Tiempo de CPU (ms)</option>
+            <option value="comparaciones">Comparaciones</option>
+            <option value="escrituras">Escrituras</option>
+          </select>
+          <select id="g1-condicion"></select>
+          <select id="g1-escala"><option value="logarithmic">Escala logarítmica</option><option value="linear">Escala lineal</option></select>
+        </div>
+        <div class="lienzo" id="g1"></div>
+      </div>
+      <div class="panel">
+        <h2>Comparativa por algoritmo</h2>
+        <div class="controles">
+          <select id="g2-n"></select>
+          <select id="g2-escala"><option value="logarithmic">Escala logarítmica</option><option value="linear">Escala lineal</option></select>
+        </div>
+        <div class="lienzo" id="g2"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Resultados <span style="text-transform:none;font-weight:400">(clic en un encabezado para ordenar · verde = más rápido y rojo = más lento por grupo N × condición)</span></h2>
+      <div class="tabla-scroll"><table id="tabla"></table></div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h2>Complejidad teórica</h2>
+      <div class="fichas" id="fichas"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const COLORES = { 'burbuja': '#f85149', 'quicksort': '#4aa3ff', 'shellsort': '#3fb950', 'radix': '#bc8cff',
+                  'intercalacion': '#d29922', 'mezcla-directa': '#f0883e', 'mezcla-natural': '#39c5cf' };
+const CONDICIONES = ['Aleatorio', 'Ordenado', 'Inverso'];
+const TAMANOS = [1000, 5000, 10000, 50000, 100000];
+let algoritmos = [], resultados = [], graficas = {}, orden = { col: null, asc: true };
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('es-MX', { maximumFractionDigits: n < 10 ? 3 : 1 });
+const ms = v => v >= 1000 ? fmt(v / 1000) + ' s' : fmt(v) + ' ms';
+
+function casillas(cont, valores, marcados, etiqueta) {
+  $(cont).innerHTML = valores.map(v => `<label class="op"><input type="checkbox" value="${v}" ${marcados.includes(v) ? 'checked' : ''}> ${etiqueta(v)}</label>`).join('');
+}
+const marcados = cont => [...document.querySelectorAll(`#${cont} input:checked`)].map(i => i.value);
+
+async function iniciar() {
+  algoritmos = await (await fetch('/api/algoritmos')).json();
+  const e = await (await fetch('/api/entorno')).json();
+  $('entorno').innerHTML = `${e.procesador} · ${e.nucleosLogicos} hilos<br>${e.sistemaOperativo} · ${e.runtime} ${e.compilacion}`;
+  casillas('tamanos', TAMANOS.map(String), ['10000', '50000'], v => Number(v).toLocaleString('es-MX'));
+  casillas('condiciones', CONDICIONES, CONDICIONES, v => v);
+  $('algoritmos').innerHTML = algoritmos.map(a => `<label class="op"><input type="checkbox" value="${a.id}" ${a.id !== 'burbuja' ? 'checked' : ''}>
+      <span style="color:${COLORES[a.id]}">●</span> ${a.nombre}<span class="chip ${a.tipo === 'Interno' ? 'int' : 'ext'}">${a.tipo}</span></label>`).join('');
+  $('fichas').innerHTML = algoritmos.map(a => `<div class="ficha"><b style="color:${COLORES[a.id]}">${a.nombre}</b>
+      <div class="e">${a.tipo} · ${a.estrategia}</div><div class="c">
+      <span>Mejor Ω</span><span>${a.mejor}</span><span>Promedio Θ</span><span>${a.promedio}</span><span>Peor O</span><span>${a.peor}</span>
+      <span>Espacio</span><span>${a.espacio}</span><span>Estable</span><span>${a.estable ? 'Sí' : 'No'}</span></div></div>`).join('');
+  $('g1-condicion').innerHTML = CONDICIONES.map(c => `<option>${c}</option>`).join('');
+  ['g1-metrica', 'g1-condicion', 'g1-escala', 'g2-n', 'g2-escala'].forEach(id => $(id).onchange = dibujar);
+  $('ejecutar').onclick = ejecutar;
+  $('cancelar').onclick = () => fetch('/api/cancelar', { method: 'POST' });
+  await sondear();
+}
+
+async function ejecutar() {
+  const cuerpo = { tamanos: marcados('tamanos').map(Number), condiciones: marcados('condiciones'), algoritmos: marcados('algoritmos') };
+  if (!cuerpo.tamanos.length || !cuerpo.condiciones.length || !cuerpo.algoritmos.length) { $('estado').textContent = 'Selecciona al menos un tamaño, una condición y un algoritmo.'; return; }
+  if (cuerpo.algoritmos.includes('burbuja') && Math.max(...cuerpo.tamanos) >= 100000) $('estado').textContent = 'Aviso: Burbuja con N = 100 000 tarda ~10-20 s por condición.';
+  const r = await (await fetch('/api/ejecutar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })).json();
+  if (!r.ok) $('estado').textContent = r.mensaje;
+  sondear();
+}
+
+async function sondear() {
+  const s = await (await fetch('/api/estado')).json();
+  const cambio = s.resultados.length !== resultados.length;
+  resultados = s.resultados;
+  $('ejecutar').disabled = s.ejecutando;
+  $('barra').style.width = s.total ? (100 * s.hechas / s.total) + '%' : (resultados.length ? '100%' : '0');
+  $('estado').textContent = s.error ? '⚠ ' + s.error : s.ejecutando ? `${s.hechas}/${s.total} · ${s.descripcion}` : (resultados.length ? `Listo · ${resultados.length} ejecuciones` : 'Listo.');
+  if (cambio) { actualizarSelectorN(); dibujar(); }
+  if (s.ejecutando) setTimeout(sondear, 400);
+}
+
+function actualizarSelectorN() {
+  const ns = [...new Set(resultados.map(r => r.n))].sort((a, b) => a - b), previo = $('g2-n').value;
+  $('g2-n').innerHTML = ns.flatMap(n => CONDICIONES.map(c => `<option value="${n}|${c}">N = ${n.toLocaleString('es-MX')} · ${c}</option>`)).join('');
+  if (previo && [...$('g2-n').options].some(o => o.value === previo)) $('g2-n').value = previo;
+  else if (ns.length) $('g2-n').value = `${ns[ns.length - 1]}|Aleatorio`;
+}
+
+function dibujar() { kpis(); tabla(); graficaCrecimiento(); graficaBarras(); }
+
+function kpis() {
+  $('k-total').textContent = resultados.length;
+  $('k-ok').textContent = resultados.filter(r => r.verificado).length;
+  const nMax = Math.max(...resultados.map(r => r.n)), g = resultados.filter(r => r.n === nMax && r.condicion === 'Aleatorio');
+  if (!g.length) return;
+  g.sort((a, b) => a.tiempoRelojMs - b.tiempoRelojMs);
+  $('k-rapido').textContent = ms(g[0].tiempoRelojMs); $('k-rapido-t').textContent = `más rápido: ${g[0].algoritmo} (N = ${nMax.toLocaleString('es-MX')}, aleatorio)`;
+  $('k-lento').textContent = ms(g.at(-1).tiempoRelojMs); $('k-lento-t').textContent = `más lento: ${g.at(-1).algoritmo}`;
+}
+
+function tabla() {
+  if (!resultados.length) { $('tabla').innerHTML = '<tr><td class="vacio">Aún no hay resultados. Elige parámetros y pulsa “Ejecutar banco”.</td></tr>'; return; }
+  const cols = [['algoritmo', 'Algoritmo'], ['tipo', 'Tipo'], ['condicion', 'Condición'], ['n', 'N'], ['tiempoRelojMs', 'Reloj'], ['tiempoCpuMs', 'CPU'],
+                ['comparaciones', 'Comparaciones'], ['escrituras', 'Escrituras'], ['lecturasDisco', 'Lect. disco'], ['pasadas', 'Pasadas'], ['verificado', '✓'], ['observacion', 'Observación']];
+  const filas = [...resultados];
+  if (orden.col) filas.sort((a, b) => (a[orden.col] > b[orden.col] ? 1 : a[orden.col] < b[orden.col] ? -1 : 0) * (orden.asc ? 1 : -1));
+  const extremos = {};
+  for (const r of resultados) { const k = r.n + '|' + r.condicion; const e = extremos[k] ??= { min: Infinity, max: -Infinity }; e.min = Math.min(e.min, r.tiempoRelojMs); e.max = Math.max(e.max, r.tiempoRelojMs); }
+  $('tabla').innerHTML = '<tr>' + cols.map(([k, t]) => `<th data-k="${k}">${t}${orden.col === k ? (orden.asc ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>' +
+    filas.map(r => { const e = extremos[r.n + '|' + r.condicion], cls = r.tiempoRelojMs <= e.min ? 'rapido' : r.tiempoRelojMs >= e.max ? 'lento' : '';
+      return `<tr><td><span style="color:${COLORES[r.id]}">●</span> ${r.algoritmo}</td><td>${r.tipo}</td><td>${r.condicion}</td><td class="n">${r.n.toLocaleString('es-MX')}</td>
+        <td class="n ${cls}">${ms(r.tiempoRelojMs)}</td><td class="n">${ms(r.tiempoCpuMs)}</td><td class="n">${fmt(r.comparaciones)}</td><td class="n">${fmt(r.escrituras)}</td>
+        <td class="n">${r.lecturasDisco ? fmt(r.lecturasDisco) : '—'}</td><td class="n">${r.pasadas}</td><td>${r.verificado ? '✔' : '✘'}</td><td style="color:var(--tenue)">${r.observacion}</td></tr>`; }).join('');
+  document.querySelectorAll('#tabla th').forEach(th => th.onclick = () => { const k = th.dataset.k; orden = { col: k, asc: orden.col === k ? !orden.asc : true }; tabla(); });
+}
+
+function series() {
+  const m = $('g1-metrica').value, c = $('g1-condicion').value;
+  return algoritmos.map(a => ({ id: a.id, nombre: a.nombre,
+    puntos: resultados.filter(r => r.id === a.id && r.condicion === c).sort((x, y) => x.n - y.n).map(r => ({ x: r.n, y: Math.max(r[m], 0.001) })) }))
+    .filter(s => s.puntos.length);
+}
+
+function graficaCrecimiento() {
+  const s = series(), log = $('g1-escala').value === 'logarithmic', titulo = $('g1-metrica').selectedOptions[0].text;
+  if (window.Chart) {
+    lienzo('g1');
+    graficas.g1?.destroy();
+    graficas.g1 = new Chart($('g1').querySelector('canvas'), { type: 'line',
+      data: { datasets: s.map(x => ({ label: x.nombre, data: x.puntos, borderColor: COLORES[x.id], backgroundColor: COLORES[x.id], tension: .25, pointRadius: 4 })) },
+      options: opciones({ x: { type: log ? 'logarithmic' : 'linear', title: { display: true, text: 'N (elementos)', color: '#8b98a5' } },
+                          y: { type: log ? 'logarithmic' : 'linear', title: { display: true, text: titulo, color: '#8b98a5' } } }) });
+  } else svgLineas('g1', s, log);
+}
+
+function graficaBarras() {
+  const [n, c] = ($('g2-n').value || '|').split('|'), log = $('g2-escala').value === 'logarithmic';
+  const g = resultados.filter(r => r.n === Number(n) && r.condicion === c).sort((a, b) => a.tiempoRelojMs - b.tiempoRelojMs);
+  if (window.Chart) {
+    lienzo('g2');
+    graficas.g2?.destroy();
+    graficas.g2 = new Chart($('g2').querySelector('canvas'), { type: 'bar',
+      data: { labels: g.map(r => r.algoritmo), datasets: [
+        { label: 'Reloj (ms)', data: g.map(r => Math.max(r.tiempoRelojMs, 0.001)), backgroundColor: g.map(r => COLORES[r.id]) },
+        { label: 'CPU (ms)', data: g.map(r => Math.max(r.tiempoCpuMs, 0.001)), backgroundColor: g.map(r => COLORES[r.id] + '66') }] },
+      options: opciones({ x: { ticks: { color: '#8b98a5' } }, y: { type: log ? 'logarithmic' : 'linear', title: { display: true, text: 'ms', color: '#8b98a5' } } }, 'y') });
+  } else svgBarras('g2', g, log);
+}
+
+function lienzo(id) { if (!$(id).querySelector('canvas')) $(id).innerHTML = '<canvas></canvas>'; }
+function opciones(escalas) {
+  for (const e of Object.values(escalas)) { e.grid = { color: '#222b36' }; e.ticks = { color: '#8b98a5', ...(e.ticks || {}) }; }
+  return { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, scales: escalas,
+    plugins: { legend: { labels: { color: '#e6edf3', boxWidth: 12 } },
+               tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` } } } };
+}
+
+/* ── Respaldo sin conexión: gráficas SVG mínimas ── */
+function escala(v, min, max, a, b, log) { if (log) { v = Math.log10(v); min = Math.log10(min); max = Math.log10(max); } return a + (max === min ? .5 : (v - min) / (max - min)) * (b - a); }
+function svgLineas(id, s, log) {
+  const W = $(id).clientWidth || 600, H = 340, P = 50, xs = s.flatMap(x => x.puntos.map(p => p.x)), ys = s.flatMap(x => x.puntos.map(p => p.y));
+  if (!xs.length) { $(id).innerHTML = '<div class="vacio">Sin datos</div>'; return; }
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}"><line x1="${P}" y1="${H - P}" x2="${W - 10}" y2="${H - P}" stroke="#2b3440"/><line x1="${P}" y1="10" x2="${P}" y2="${H - P}" stroke="#2b3440"/>`;
+  s.forEach((x, i) => { const pts = x.puntos.map(p => `${escala(p.x, x0, x1, P, W - 20, log)},${escala(p.y, y0, y1, H - P, 20, log)}`).join(' ');
+    svg += `<polyline points="${pts}" fill="none" stroke="${COLORES[x.id]}" stroke-width="2"/><text x="${W - 150}" y="${20 + i * 15}" style="fill:${COLORES[x.id]}">● ${x.nombre}</text>`; });
+  $(id).innerHTML = svg + `<text x="${P}" y="${H - 15}">N: ${fmt(x0)} … ${fmt(x1)}${log ? ' (log)' : ''}</text></svg>`;
+}
+function svgBarras(id, g, log) {
+  if (!g.length) { $(id).innerHTML = '<div class="vacio">Sin datos</div>'; return; }
+  const W = $(id).clientWidth || 500, fila = 300 / g.length, max = Math.max(...g.map(r => r.tiempoRelojMs));
+  $(id).innerHTML = `<svg width="100%" height="340" viewBox="0 0 ${W} 340">` + g.map((r, i) => {
+    const w = (log ? Math.log10(1 + r.tiempoRelojMs) / Math.log10(1 + max) : r.tiempoRelojMs / max) * (W - 260);
+    return `<text x="0" y="${i * fila + fila / 2 + 4}">${r.algoritmo}</text><rect x="130" y="${i * fila + 4}" width="${Math.max(w, 1)}" height="${fila - 8}" rx="4" fill="${COLORES[r.id]}"/>
+            <text x="${136 + w}" y="${i * fila + fila / 2 + 4}">${ms(r.tiempoRelojMs)}</text>`; }).join('') + '</svg>';
+}
+
+window.addEventListener('load', iniciar);
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ MD2PDF="$RAIZ/scripts/md2pdf.sh"
 
 if [[ "${1:-}" == "--diagramas" ]]; then
   command -v dot >/dev/null || { echo "Error: falta Graphviz (sudo dnf install graphviz)" >&2; exit 1; }
-  for f in Tarea4_*/diagramas/*.dot; do
+  for f in Tarea4_*/diagramas/*.dot Tarea5_*/diagramas/*.dot; do
     case "$f" in
       */red_logistica.dot|*/arbol_caminos_minimos_*.dot|*/ruta_*.dot) neato -Tsvg "$f" -o "${f%.dot}.svg" ;;
       *) dot -Tsvg "$f" -o "${f%.dot}.svg" ;;
@@ -32,6 +32,8 @@ REPORTES=(
   "Tarea4_1_OrganizadoresGraficos/Organizadores_Arboles_y_Grafos.md|Organizadores gráficos de Árboles y Grafos"
   "Tarea4_2_ArbolBinarioBusqueda/Reporte_Pruebas_ABB.md|Reporte de pruebas ABB"
   "Tarea4_3_ModeladoRecorridoGrafos/Reporte_Practica_4_3.md|Reporte Práctica 4.3"
+  "Tarea5_1_CuadroComparativoOrdenamiento/Cuadro_Comparativo_Ordenamiento.md|Cuadro comparativo de métodos de ordenamiento"
+  "Tarea5_2_BancoPruebasOrdenamiento/Reporte_Practica_5_2.md|Reporte Práctica 5.2"
 )
 for r in "${REPORTES[@]}"; do
   md="${r%%|*}"

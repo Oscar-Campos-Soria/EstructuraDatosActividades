@@ -1,0 +1,16 @@
+digraph G {
+  graph [label=<<B>Burbuja optimizada: cada pasada lleva el mayor a su lugar · la bandera detiene el algoritmo al no haber intercambios</B>>, labelloc=t, fontsize=17, fontname="DejaVu Sans", rankdir=TB, bgcolor=white, nodesep=0.25, ranksep=0.35, pad=0.2];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [color="#5d6d7e", penwidth=1.3, fontname="DejaVu Sans", fontsize=10, fontcolor="#33475b", arrowsize=0.7];
+  ini [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#7f8c8d"><TR><TD COLSPAN="6" BORDER="0"><FONT POINT-SIZE="10" COLOR="#0b3d6e"><B>Inicial</B></FONT></TD></TR><TR><TD WIDTH="26" BGCOLOR="white">5</TD><TD WIDTH="26" BGCOLOR="white">1</TD><TD WIDTH="26" BGCOLOR="white">4</TD><TD WIDTH="26" BGCOLOR="white">2</TD><TD WIDTH="26" BGCOLOR="white">8</TD><TD WIDTH="26" BGCOLOR="white">3</TD></TR></TABLE>>];
+  p1 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#7f8c8d"><TR><TD COLSPAN="6" BORDER="0"><FONT POINT-SIZE="10" COLOR="#0b3d6e"><B>Pasada 1: 4 intercambio(s), 5 comparaciones</B></FONT></TD></TR><TR><TD WIDTH="26" BGCOLOR="white">1</TD><TD WIDTH="26" BGCOLOR="white">4</TD><TD WIDTH="26" BGCOLOR="white">2</TD><TD WIDTH="26" BGCOLOR="white">5</TD><TD WIDTH="26" BGCOLOR="white">3</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">8</TD></TR></TABLE>>];
+  ini -> p1;
+  p2 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#7f8c8d"><TR><TD COLSPAN="6" BORDER="0"><FONT POINT-SIZE="10" COLOR="#0b3d6e"><B>Pasada 2: 2 intercambio(s), 4 comparaciones</B></FONT></TD></TR><TR><TD WIDTH="26" BGCOLOR="white">1</TD><TD WIDTH="26" BGCOLOR="white">2</TD><TD WIDTH="26" BGCOLOR="white">4</TD><TD WIDTH="26" BGCOLOR="white">3</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">5</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">8</TD></TR></TABLE>>];
+  p1 -> p2;
+  p3 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#7f8c8d"><TR><TD COLSPAN="6" BORDER="0"><FONT POINT-SIZE="10" COLOR="#0b3d6e"><B>Pasada 3: 1 intercambio(s), 3 comparaciones</B></FONT></TD></TR><TR><TD WIDTH="26" BGCOLOR="white">1</TD><TD WIDTH="26" BGCOLOR="white">2</TD><TD WIDTH="26" BGCOLOR="white">3</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">4</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">5</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">8</TD></TR></TABLE>>];
+  p2 -> p3;
+  p4 [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="#7f8c8d"><TR><TD COLSPAN="6" BORDER="0"><FONT POINT-SIZE="10" COLOR="#1f7a4d"><B>Pasada 4: 0 intercambio(s), 2 comparaciones ⇒ bandera = falso: FIN</B></FONT></TD></TR><TR><TD WIDTH="26" BGCOLOR="#d5f0e0">1</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">2</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">3</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">4</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">5</TD><TD WIDTH="26" BGCOLOR="#d5f0e0">8</TD></TR></TABLE>>];
+  p3 -> p4;
+  nota [label=<<FONT POINT-SIZE="10" COLOR="#5d6d7e">verde = posición definitiva (después del último intercambio)</FONT>>];
+  p4 -> nota [style=invis];
+}

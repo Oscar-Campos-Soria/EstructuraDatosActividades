@@ -41,3 +41,12 @@ img { max-width: 100%; }
 .hoja-h img { width: auto !important; height: auto; max-width: 100%; max-height: 23.5cm; }
 .hoja-v img { width: auto !important; height: auto; max-width: 100%; max-height: 37.5cm; }
 .hoja-h p, .hoja-v p { text-align: center; }
+/* ── Unidad 5: página carta horizontal para tablas comparativas anchas ── */
+@page carta-h { size: Letter landscape; margin: 1.6cm 1.5cm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 8.5pt; color: #666; } }
+.carta-h { page: carta-h; page-break-before: always; page-break-after: always; }
+.carta-h table { font-size: 7.3pt; line-height: 1.25; }
+.carta-h td, .carta-h th { padding: 2px 3px; }
+.carta-h h2 { margin-top: 0; }
+.carta-h p { font-size: 8.5pt; }
+.carta-h img { width: auto !important; height: auto; max-width: 100%; max-height: 16.5cm; }
+.tabla-densa table { font-size: 7.9pt; }
