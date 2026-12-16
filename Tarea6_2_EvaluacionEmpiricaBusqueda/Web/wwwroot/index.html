@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Lab · Evaluación empírica de métodos de búsqueda</title>
+<!-- Chart.js desde CDN; sin conexión se usa el renderizador SVG propio. -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+<style>
+  :root { --fondo:#0d1117; --panel:#161b22; --panel2:#1c2330; --borde:#2b3440; --texto:#e6edf3; --tenue:#8b98a5;
+          --acento:#a78bfa; --azul:#4aa3ff; --verde:#3fb950; --rojo:#f85149; --naranja:#f0883e; --ambar:#d29922; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:14px/1.45 "Inter","Noto Sans","DejaVu Sans",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid var(--borde); background:linear-gradient(90deg,#1b1430,#0d1117); }
+  header h1 { margin:0; font-size:20px; } header h1 span { color:var(--acento); }
+  header .sub { color:var(--tenue); font-size:12.5px; } header .entorno { margin-left:auto; color:var(--tenue); font-size:12px; text-align:right; }
+  nav { display:flex; gap:6px; padding:10px 24px 0; }
+  nav button { background:transparent; color:var(--tenue); border:1px solid var(--borde); border-bottom:0; border-radius:8px 8px 0 0; padding:8px 16px; cursor:pointer; font-size:14px; }
+  nav button.activa { background:var(--panel); color:var(--texto); border-color:var(--acento); }
+  main { padding:0 24px 24px; } .vista { display:none; } .vista.activa { display:block; }
+  .panel { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:14px 16px; margin-top:14px; }
+  .panel h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--tenue); }
+  .fila { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  select, input { background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:6px; padding:7px 9px; font-size:14px; }
+  button.b { border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; font-size:14px; background:var(--acento); color:#160a33; }
+  button.s { border:1px solid var(--borde); border-radius:8px; padding:9px 14px; cursor:pointer; background:var(--panel2); color:var(--texto); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .tarjetas { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .tarjeta { background:var(--panel2); border:1px solid var(--borde); border-radius:10px; padding:12px; }
+  .tarjeta h3 { margin:0 0 4px; font-size:14px; } .tarjeta .r { font-size:12.5px; margin-bottom:6px; }
+  .metricas { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0; }
+  .metricas div { background:#11161e; border-radius:6px; padding:5px 7px; } .metricas b { display:block; font-size:18px; } .metricas span { color:var(--tenue); font-size:11px; }
+  ol.pasos { margin:6px 0 0; padding-left:20px; max-height:190px; overflow:auto; font-size:12px; color:var(--tenue); }
+  ol.pasos li { opacity:0; transition:opacity .25s; } ol.pasos li.v { opacity:1; } ol.pasos li.ok { color:var(--verde); } ol.pasos li.fin { color:var(--rojo); }
+  .ok { color:var(--verde); } .no { color:var(--rojo); }
+  .celdas { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0 12px; }
+  .celda { width:54px; text-align:center; border:1px solid var(--borde); border-radius:6px; padding:4px 0; background:#11161e; }
+  .celda small { display:block; color:var(--tenue); font-size:10px; } .celda.Ocupada { background:#13233a; border-color:#2d5a8c; }
+  .celda.Borrada { background:#3a1414; border-color:var(--rojo); } .celda.sonda { outline:2px solid var(--ambar); } .celda.hit { outline:2px solid var(--verde); }
+  .cadena { font-family:"DejaVu Sans Mono",monospace; font-size:12.5px; padding:2px 0; } .cadena.sonda { color:var(--ambar); }
+  .graficas { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .lienzo { position:relative; height:330px; }
+  .progreso { height:10px; background:var(--panel2); border-radius:6px; overflow:hidden; margin-top:10px; }
+  .progreso div { height:100%; width:0; background:linear-gradient(90deg,var(--acento),var(--azul)); transition:width .3s; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; } th { text-align:left; color:var(--tenue); padding:6px 8px; border-bottom:1px solid var(--borde); position:sticky; top:0; background:var(--panel); }
+  td { padding:5px 8px; border-bottom:1px solid #1f2630; } td.n { text-align:right; font-variant-numeric:tabular-nums; } .scroll { max-height:420px; overflow:auto; }
+  .tenue { color:var(--tenue); font-size:12.5px; } svg text { fill:var(--tenue); font-size:11px; }
+  @media (max-width:1100px) { .tarjetas,.graficas { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Search<span>Lab</span> · Métodos de búsqueda</h1>
+  <div class="sub">Tarea 6.2 · Estructura de Datos · Unidad 6 — secuencial, binaria y tablas hash implementadas desde cero</div></div>
+  <div class="entorno" id="entorno"></div>
+</header>
+<nav>
+  <button class="activa" data-v="v-buscar">⌕ Búsqueda en vivo</button>
+  <button data-v="v-hash">▦ Tabla hash</button>
+  <button data-v="v-exp">▶ Experimento y gráficas</button>
+</nav>
+<main>
+  <section class="vista activa" id="v-buscar">
+    <div class="panel">
+      <h2>Consulta interactiva</h2>
+      <div class="fila">
+        <label>N <select id="b-n"><option>16</option><option selected>1000</option><option>10000</option><option>50000</option><option>100000</option></select></label>
+        <select id="b-tipo"><option value="exitosa">Clave existente (aleatoria)</option><option value="fallida">Clave ausente (aleatoria)</option><option value="manual">Clave manual</option></select>
+        <input id="b-clave" type="number" placeholder="clave" style="width:150px">
+        <button class="b" id="b-ir">Buscar con los 6 métodos</button>
+        <span class="tenue" id="b-info"></span>
+      </div>
+      <div class="tenue" id="b-muestra" style="margin-top:6px"></div>
+    </div>
+    <div class="panel"><div class="tarjetas" id="b-tarjetas"></div></div>
+  </section>
+
+  <section class="vista" id="v-hash">
+    <div class="panel">
+      <h2>Colisiones con m = 11 · h₁(k) = k mod 11 · h₂(k) = 1 + k mod 10</h2>
+      <div class="fila">
+        <label>Claves <input id="h-claves" value="5,16,27,38,3,14,9,21,60" style="width:260px"></label>
+        <label>Eliminar <input id="h-del" type="number" style="width:90px" placeholder="(opcional)"></label>
+        <label>Buscar <input id="h-q" type="number" value="38" style="width:90px"></label>
+        <button class="b" id="h-ir">Construir y buscar</button>
+      </div>
+      <div class="tenue" style="margin-top:6px">Amarillo = celdas/cubeta sondeadas · verde = encontrada · rojo † = lápida (borrada).</div>
+    </div>
+    <div class="panel" id="h-salida"></div>
+  </section>
+
+  <section class="vista" id="v-exp">
+    <div class="panel">
+      <h2>Ejecutar experimento</h2>
+      <div class="fila">
+        <span>N:</span><span id="e-tam"></span>
+        <label>K <input id="e-k" type="number" value="1000" style="width:90px"></label>
+        <label><input type="checkbox" id="e-alfa" checked> factor de carga α</label>
+        <button class="b" id="e-ir">▶ Ejecutar</button><button class="s" id="e-cancel">■ Cancelar</button>
+        <button class="s" onclick="location.href='/api/resultados.csv'">⭳ CSV</button><button class="s" onclick="location.href='/api/resultados.json'">⭳ JSON</button>
+      </div>
+      <div class="progreso"><div id="e-barra"></div></div><div class="tenue" id="e-estado">Listo.</div>
+    </div>
+    <div class="graficas">
+      <div class="panel"><h2>Comparaciones promedio vs N (log-log)</h2>
+        <div class="fila" style="margin-bottom:6px"><select id="g1-esc"><option>Exitosa</option><option>Fallida</option></select>
+        <select id="g1-met"><option value="comparacionesProm">Comparaciones</option><option value="iteracionesProm">Iteraciones / sondas</option><option value="nsReloj">ns por búsqueda</option></select></div>
+        <div class="lienzo" id="g1"></div></div>
+      <div class="panel"><h2>Exitosas vs fallidas</h2>
+        <div class="fila" style="margin-bottom:6px"><select id="g2-n"></select></div><div class="lienzo" id="g2"></div></div>
+      <div class="panel"><h2>Factor de carga α → sondas / comparaciones</h2>
+        <div class="fila" style="margin-bottom:6px"><select id="g3-esc"><option>Fallida</option><option>Exitosa</option></select></div><div class="lienzo" id="g3"></div></div>
+      <div class="panel"><h2>Fichas teóricas</h2><div class="scroll" id="fichas"></div></div>
+    </div>
+    <div class="panel"><h2>Resultados</h2><div class="scroll"><table id="tabla"></table></div></div>
+  </section>
+</main>
+<script>
+const C = { 'secuencial':'#f85149','secuencial-centinela':'#f0883e','binaria':'#4aa3ff','hash-encadenamiento':'#3fb950','hash-doble':'#a78bfa','hash-lineal':'#39c5cf' };
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 2) => Number(n).toLocaleString('es-MX', { maximumFractionDigits: d });
+const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+let resultados = [], graficas = {}, fichas = [];
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('activa', x === b));
+  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('activa', v.id === b.dataset.v));
+  if (b.dataset.v === 'v-exp') dibujar();
+});
+
+/* ── Búsqueda en vivo ── */
+async function buscar() {
+  const r = await post('/api/buscar', { n: +$('b-n').value, tipo: $('b-tipo').value, clave: $('b-clave').value === '' ? null : +$('b-clave').value });
+  $('b-clave').value = r.clave;
+  $('b-info').innerHTML = `clave <b>${r.clave}</b> en N = ${fmt(r.n, 0)} → ${r.existe ? '<span class="ok">existe</span>' : '<span class="no">no existe</span>'}`;
+  $('b-muestra').textContent = r.muestra ? 'Datos (orden de llegada): ' + r.muestra.join(' ') : '';
+  $('b-tarjetas').innerHTML = r.resultados.map((x, i) => `<div class="tarjeta"><h3 style="color:${C[x.id]}">${x.nombre}</h3>
+    <div class="r">${x.encontrado ? `<span class="ok">✔ encontrado</span> en ${x.id.startsWith('hash') ? 'cubeta/celda' : 'índice'} ${x.indice}` : '<span class="no">✘ no existe</span>'} · ${fmt(x.ns, 1)} ns</div>
+    <div class="metricas"><div><b>${fmt(x.comparaciones, 0)}</b><span>comparaciones</span></div><div><b>${fmt(x.iteraciones, 0)}</b><span>iteraciones / sondas</span></div><div><b>${fmt(x.comparacionesLimite, 0)}</b><span>control i&lt;n</span></div></div>
+    <ol class="pasos" id="p${i}">${x.pasos.map(p => `<li class="${p.decision.includes('¡igual') ? 'ok' : /no existe|vacía/.test(p.decision) ? 'fin' : ''}">[${p.posicion}] ${p.valor} — ${p.decision}</li>`).join('')}
+    ${x.pasosOmitidos > 0 ? `<li>… ${fmt(x.pasosOmitidos, 0)} pasos más</li>` : ''}</ol></div>`).join('');
+  document.querySelectorAll('ol.pasos').forEach(ol => [...ol.children].forEach((li, k) => setTimeout(() => li.classList.add('v'), 90 * Math.min(k, 30))));
+}
+$('b-ir').onclick = buscar;
+$('b-tipo').onchange = () => { if ($('b-tipo').value !== 'manual') $('b-clave').value = ''; };
+
+/* ── Tabla hash ── */
+async function demoHash() {
+  const q = new URLSearchParams({ claves: $('h-claves').value, buscar: $('h-q').value, eliminar: $('h-del').value });
+  const d = await (await fetch('/api/demo-hash?' + q)).json();
+  $('h-salida').innerHTML = `<div class="tenue">Inserciones (h₁ y colisiones en encadenamiento / lineal / doble): ${d.inserciones.map(i => `${i.clave}→${i.h1} (${i.colisiones.join('/')})`).join(' · ')}</div>` +
+    d.tablas.map(t => {
+      const visitadas = new Set((t.busqueda?.pasos || []).map(p => p.posicion)), hit = t.busqueda?.resultado.encontrado ? t.busqueda.resultado.indiceOCuba : -2;
+      const cuerpo = t.nombre.startsWith('Encadenamiento')
+        ? t.celdas.map(c => `<div class="cadena ${visitadas.has(c.indice) ? 'sonda' : ''}">[${String(c.indice).padStart(2)}] → ${c.claves.length ? c.claves.join(' → ') + ' → ' : ''}null</div>`).join('')
+        : `<div class="celdas">${t.celdas.map(c => `<div class="celda ${c.estado} ${c.indice === hit ? 'hit' : visitadas.has(c.indice) ? 'sonda' : ''}"><small>${c.indice}</small>${c.estado === 'Ocupada' ? c.claves[0] : c.estado === 'Borrada' ? '†' : '·'}</div>`).join('')}</div>`;
+      const b = t.busqueda ? `<div class="tenue">Buscar ${$('h-q').value}: <b>${t.busqueda.resultado.comparaciones}</b> comparación(es), <b>${t.busqueda.resultado.iteraciones}</b> sonda(s) — ${t.busqueda.pasos.map(p => p.decision).join(' ⟶ ')}</div>` : '';
+      return `<h3 style="margin:14px 0 4px">${t.nombre} <span class="tenue">· α = ${t.alfa} · ${t.colisiones} colisiones al insertar</span></h3>${cuerpo}${b}`;
+    }).join('');
+}
+$('h-ir').onclick = demoHash;
+
+/* ── Experimento ── */
+$('e-tam').innerHTML = [1000, 10000, 50000, 100000].map(n => `<label><input type="checkbox" value="${n}" ${n <= 10000 ? 'checked' : ''}> ${fmt(n, 0)}</label>`).join(' ');
+$('e-ir').onclick = async () => {
+  const tamanos = [...document.querySelectorAll('#e-tam input:checked')].map(i => +i.value);
+  const r = await post('/api/ejecutar', { tamanos, k: +$('e-k').value, factorCarga: $('e-alfa').checked });
+  if (!r.ok) $('e-estado').textContent = r.mensaje; sondear();
+};
+$('e-cancel').onclick = () => fetch('/api/cancelar', { method: 'POST' });
+['g1-esc', 'g1-met', 'g2-n', 'g3-esc'].forEach(id => $(id).onchange = dibujar);
+
+async function sondear() {
+  const s = await (await fetch('/api/estado')).json();
+  if (s.entorno) $('entorno').innerHTML = `${s.entorno.procesador}<br>${s.entorno.sistemaOperativo} · ${s.entorno.runtime} ${s.entorno.compilacion}`;
+  const cambio = s.resultados.length !== resultados.length; resultados = s.resultados;
+  $('e-ir').disabled = s.ejecutando;
+  $('e-barra').style.width = s.total ? (100 * s.hechas / s.total) + '%' : (resultados.length ? '100%' : '0');
+  $('e-estado').textContent = s.error ? '⚠ ' + s.error : s.ejecutando ? `${s.hechas}/${s.total} · ${s.descripcion}` : `Listo · ${resultados.length} filas`;
+  if (cambio) dibujar();
+  if (s.ejecutando) setTimeout(sondear, 400);
+}
+
+function dibujar() {
+  const ns = [...new Set(resultados.filter(r => r.experimento === 'Tamano').map(r => r.n))].sort((a, b) => a - b), prev = $('g2-n').value;
+  $('g2-n').innerHTML = ns.map(n => `<option value="${n}">N = ${fmt(n, 0)}</option>`).join('');
+  if (ns.includes(+prev)) $('g2-n').value = prev; else if (ns.length) $('g2-n').value = ns.at(-1);
+  grafica1(); grafica2(); grafica3(); tabla();
+}
+
+function grafica1() {
+  const esc = $('g1-esc').value, m = $('g1-met').value;
+  const series = fichas.map(f => ({ id: f.id, nombre: f.nombre, puntos: resultados.filter(r => r.experimento === 'Tamano' && r.id === f.id && r.escenario === esc).sort((a, b) => a.n - b.n).map(r => ({ x: r.n, y: Math.max(r[m], 0.01) })) })).filter(s => s.puntos.length);
+  lineas('g1', series, 'N', $('g1-met').selectedOptions[0].text, true, true);
+}
+function grafica2() {
+  const n = +$('g2-n').value, g = fichas.map(f => ({ f, e: resultados.find(r => r.experimento === 'Tamano' && r.id === f.id && r.n === n && r.escenario === 'Exitosa'), x: resultados.find(r => r.experimento === 'Tamano' && r.id === f.id && r.n === n && r.escenario === 'Fallida') })).filter(o => o.e && o.x);
+  if (window.Chart) {
+    nuevoLienzo('g2'); graficas.g2?.destroy();
+    graficas.g2 = new Chart($('g2').querySelector('canvas'), { type: 'bar', data: { labels: g.map(o => o.f.nombre), datasets: [
+      { label: 'Exitosa', data: g.map(o => Math.max(o.e.comparacionesProm, .01)), backgroundColor: g.map(o => C[o.f.id]) },
+      { label: 'Fallida', data: g.map(o => Math.max(o.x.comparacionesProm, .01)), backgroundColor: g.map(o => C[o.f.id] + '66') }] },
+      options: opciones({ x: { ticks: { color: '#8b98a5' } }, y: { type: 'logarithmic', title: { display: true, text: 'comparaciones promedio (log)', color: '#8b98a5' } } }) });
+  } else svgBarras('g2', g.flatMap(o => [{ nombre: o.f.nombre + ' ✔', v: o.e.comparacionesProm, c: C[o.f.id] }, { nombre: o.f.nombre + ' ✘', v: o.x.comparacionesProm, c: C[o.f.id] }]));
+}
+function grafica3() {
+  const esc = $('g3-esc').value;
+  const series = ['hash-encadenamiento', 'hash-doble', 'hash-lineal'].map(id => {
+    const filas = resultados.filter(r => r.experimento === 'FactorCarga' && r.id === id && r.escenario === esc).sort((a, b) => a.alfaReal - b.alfaReal);
+    const med = filas.map(r => ({ x: r.alfaReal, y: r.metricaTeoria === 'sondas' ? r.iteracionesProm : r.comparacionesProm })), teo = filas.map(r => ({ x: r.alfaReal, y: r.teoria }));
+    return [{ id, nombre: (fichas.find(f => f.id === id)?.nombre || id) + ' (medido)', puntos: med }, { id, nombre: 'teoría', puntos: teo, punteada: true }];
+  }).flat().filter(s => s.puntos.length);
+  lineas('g3', series, 'α', esc === 'Fallida' ? 'sondas / comparaciones (fallida)' : 'sondas / comparaciones (exitosa)', false, false);
+}
+function lineas(id, series, ex, ey, logX, logY) {
+  if (window.Chart) {
+    nuevoLienzo(id); graficas[id]?.destroy();
+    graficas[id] = new Chart($(id).querySelector('canvas'), { type: 'line', data: { datasets: series.map(s => ({ label: s.nombre, data: s.puntos, borderColor: C[s.id], backgroundColor: C[s.id], borderDash: s.punteada ? [5, 4] : [], pointRadius: s.punteada ? 0 : 4, tension: .2 })) },
+      options: opciones({ x: { type: logX ? 'logarithmic' : 'linear', title: { display: true, text: ex, color: '#8b98a5' } }, y: { type: logY ? 'logarithmic' : 'linear', title: { display: true, text: ey, color: '#8b98a5' } } }) });
+  } else svgLineas(id, series, logX, logY);
+}
+function nuevoLienzo(id) { if (!$(id).querySelector('canvas')) $(id).innerHTML = '<canvas></canvas>'; }
+function opciones(esc) {
+  for (const e of Object.values(esc)) { e.grid = { color: '#222b36' }; e.ticks = { color: '#8b98a5', ...(e.ticks || {}) }; }
+  return { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, scales: esc, plugins: { legend: { labels: { color: '#e6edf3', boxWidth: 12, filter: i => i.text !== 'teoría' || true } } } };
+}
+function tabla() {
+  if (!resultados.length) { $('tabla').innerHTML = '<tr><td class="tenue">Sin resultados: ejecuta el experimento.</td></tr>'; return; }
+  const cols = [['experimento', 'Exp.'], ['algoritmo', 'Método'], ['n', 'N'], ['escenario', 'Escenario'], ['alfaReal', 'α'], ['comparacionesProm', 'Comp. prom'], ['comparacionesMax', 'Comp. máx'],
+                ['iteracionesProm', 'Iter./sondas'], ['teoria', 'Teoría'], ['nsReloj', 'ns/búsq.'], ['relojMs', 'ms'], ['colisiones', 'Colisiones'], ['verificado', '✓']];
+  $('tabla').innerHTML = '<tr>' + cols.map(c => `<th>${c[1]}</th>`).join('') + '</tr>' + resultados.map(r => '<tr>' + cols.map(([k]) => {
+    const v = r[k]; return typeof v === 'number' ? `<td class="n">${k === 'n' ? fmt(v, 0) : fmt(v, k === 'alfaReal' ? 3 : 2)}</td>` : k === 'algoritmo' ? `<td><span style="color:${C[r.id]}">●</span> ${v}</td>` : `<td>${v === true ? '✔' : v === false ? '✘' : v}</td>`;
+  }).join('') + '</tr>').join('');
+}
+/* ── Respaldo SVG sin conexión ── */
+function esc_(v, a, b, p, q, log) { if (log) { v = Math.log10(v); a = Math.log10(a); b = Math.log10(b); } return p + (b === a ? .5 : (v - a) / (b - a)) * (q - p); }
+function svgLineas(id, s, lx, ly) {
+  const W = $(id).clientWidth || 560, H = 330, P = 46, xs = s.flatMap(x => x.puntos.map(p => p.x)), ys = s.flatMap(x => x.puntos.map(p => p.y));
+  if (!xs.length) { $(id).innerHTML = '<div class="tenue">Sin datos</div>'; return; }
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  $(id).innerHTML = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">` + s.map((x, i) => `<polyline fill="none" stroke="${C[x.id]}" stroke-width="2" ${x.punteada ? 'stroke-dasharray="5 4"' : ''} points="${x.puntos.map(p => `${esc_(p.x, x0, x1, P, W - 10, lx)},${esc_(p.y, y0, y1, H - P, 14, ly)}`).join(' ')}"/>` +
+    (x.punteada ? '' : `<text x="${W - 190}" y="${16 + i * 14}" style="fill:${C[x.id]}">● ${x.nombre}</text>`)).join('') + '</svg>';
+}
+function svgBarras(id, g) {
+  const W = $(id).clientWidth || 500, f = 310 / Math.max(g.length, 1), max = Math.max(...g.map(o => o.v));
+  $(id).innerHTML = `<svg width="100%" height="330" viewBox="0 0 ${W} 330">` + g.map((o, i) => { const w = Math.log10(1 + o.v) / Math.log10(1 + max) * (W - 290);
+    return `<text x="0" y="${i * f + f / 2 + 4}">${o.nombre}</text><rect x="210" y="${i * f + 2}" width="${Math.max(w, 1)}" height="${f - 4}" fill="${o.c}"/><text x="${216 + w}" y="${i * f + f / 2 + 4}">${fmt(o.v)}</text>`; }).join('') + '</svg>';
+}
+(async () => {
+  fichas = await (await fetch('/api/algoritmos')).json();
+  $('fichas').innerHTML = '<table><tr><th>Método</th><th>Requisito</th><th>Ω</th><th>Θ</th><th>O</th><th>Espacio</th></tr>' + fichas.map(f => `<tr><td style="color:${C[f.id]}">${f.nombre}</td><td>${f.requisito}</td><td>${f.mejor}</td><td>${f.promedio}</td><td>${f.peor}</td><td>${f.espacio}</td></tr>`).join('') + '</table>';
+  await sondear(); buscar(); demoHash();
+})();
+</script>
+</body>
+</html>
